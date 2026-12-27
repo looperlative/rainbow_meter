@@ -1,0 +1,367 @@
+/* Copyright (C) 2026 Robert Amstadt
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+/* LOOPERLATIVE RAINBOW METER - MOD PEDAL UI
+ *
+ * Image-free apart from the footswitch, which is mod-ui's own shared asset. The
+ * body, the ladder and the button are CSS gradients, so this bundle carries no
+ * pedal art and borrows none from the GPL-3.0 dm-* bundles.
+ *
+ * The button works because mod-ui's switch widget adds an `on` or `off` class
+ * to its element on every value change (modgui.js, switchWidget setValue).
+ * Select is a pprops:trigger port, so a press lights the cap for the ~100 ms
+ * before mod-ui sends the default back - the flash IS the feedback, which is
+ * why the lit state is much brighter than a latching toggle would need.
+ *
+ * The ladder is lit by modgui/javascript.js, not by a mod-ui widget: level and
+ * active_pair are OUTPUT control ports, and mod-ui has no declarative widget
+ * for those - setOutputPortValue only calls triggerJS. Every segment is dark
+ * here and JS adds .rm-lit to exactly one.
+ *
+ * {{{cns}}} is mod-ui's per-plugin class namespace and {{{ns}}} is the query
+ * string that points /resources/... at THIS bundle. Bare /resources paths fall
+ * through to mod-ui's shared assets, which is what the footswitch wants.
+ *
+ * 540px, and no knob row: the pedal has one control. The height goes to the
+ * ladder instead, which has to be readable at a glance from standing height -
+ * that is the entire purpose of the pedal.
+ * tools/make-modgui-images.py mirrors the geometry below; change one, change both.
+ *
+ * Graphite, so this is told apart at thumbnail size from the amber sustain, the
+ * green delay and the two blue-grey choruses - and so the six ladder colours
+ * are the only colour on the face and read cleanly against it.
+ */
+
+@import url(/fonts/questrial/stylesheet.css);
+@import url(/fonts/nexa/stylesheet.css);
+
+/* = CONTAINER
+================================================ */
+.mod-pedal-rainbow-meter{{{cns}}} {
+    position: absolute;
+    width: 230px;
+    height: 540px;
+    border-radius: 16px;
+    background:
+        linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 42%),
+        linear-gradient(180deg, #4a4f55 0%, #33383e 46%, #1c2024 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.28),
+        inset 0 -2px 6px rgba(0,0,0,.55),
+        0 6px 14px rgba(0,0,0,.45);
+}
+
+/* Screw heads, one per corner. Cheap depth cue, no image. */
+.mod-pedal-rainbow-meter{{{cns}}}::before,
+.mod-pedal-rainbow-meter{{{cns}}}::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    height: 9px;
+    background:
+        radial-gradient(circle at 4px 4px, #0d0f11 0 3px, rgba(0,0,0,0) 4px) left top no-repeat,
+        radial-gradient(circle at 5px 4px, #0d0f11 0 3px, rgba(0,0,0,0) 4px) right top no-repeat;
+    background-size: 9px 9px, 9px 9px;
+}
+.mod-pedal-rainbow-meter{{{cns}}}::before { top: 11px; }
+.mod-pedal-rainbow-meter{{{cns}}}::after  { bottom: 11px; }
+
+/* = AUDIO PORTS
+================================================
+ * Only the vertical offset is ours - mod-ui's pedals.css already pins these to
+ * the left edge. FOUR input jacks stack here where the sibling pedals have one
+ * or two, so this starts higher than theirs to leave them room, and there is no
+ * .mod-pedal-output rule at all because the plugin declares no output ports.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-pedal-input { top: 84px; }
+
+/* = LADDER
+================================================
+ * Six segments, red at the top. The order on the face is loudest-first because
+ * that is how a meter is read; the data-band attribute carries the plugin's
+ * numbering, which runs the other way, so javascript.js never has to invert
+ * anything by counting DOM position.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .rm-ladder {
+    position: absolute;
+    left: 60px;
+    top: 28px;
+    width: 110px;
+    padding: 7px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #14171a 0%, #0b0d0f 100%);
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,.85),
+        0 1px 0 rgba(255,255,255,.10);
+    z-index: 30;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg {
+    height: 19px;
+    margin-bottom: 5px;
+    border-radius: 3px;
+    /* The unlit state is the band's own hue at a few percent, not a neutral
+     * grey: an unlit ladder still has to say which colour means what, since the
+     * footswitch LED shows the colour with no scale beside it. */
+    background: rgba(255,255,255,.05);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.7);
+    transition: background .12s linear, box-shadow .12s linear;
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg:last-child { margin-bottom: 0; }
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-red     { background: rgba(255,0,0,.14); }
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-yellow  { background: rgba(255,255,0,.12); }
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-green   { background: rgba(0,255,0,.12); }
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-cyan    { background: rgba(0,255,255,.12); }
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-blue    { background: rgba(64,64,255,.16); }
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-magenta { background: rgba(255,0,255,.12); }
+
+/* The lit segment. Full saturation and a bloom, so which one is lit is legible
+ * at thumbnail size and from standing height. */
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-red.rm-lit {
+    background: #ff2020;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(255,32,32,.9);
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-yellow.rm-lit {
+    background: #ffe020;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(255,224,32,.9);
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-green.rm-lit {
+    background: #30ff40;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(48,255,64,.9);
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-cyan.rm-lit {
+    background: #30f0ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(48,240,255,.9);
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-blue.rm-lit {
+    background: #5060ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(80,96,255,.9);
+}
+.mod-pedal-rainbow-meter{{{cns}}} .rm-seg-magenta.rm-lit {
+    background: #ff40ff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(255,64,255,.9);
+}
+
+/* = LEVEL READOUT
+================================================
+ * The number the ladder is a picture of. Six bands is a coarse scale on
+ * purpose, and this is where the actual decibels are read when setting a level
+ * rather than watching one.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .rm-readout {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 192px;
+    text-align: center;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    z-index: 30;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-readout .rm-level {
+    font-size: 20px;
+    line-height: 1;
+    color: #f2f5f8;
+    text-shadow: 0 1px 2px rgba(0,0,0,.7);
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-readout .rm-level-unit {
+    margin-left: 3px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.5);
+}
+
+/* = PAIR
+================================================
+ * Which stereo pair is being watched. The footswitch LED says this for two
+ * seconds after a press and then goes back to metering; the face says it all
+ * the time, because there is room here for a label and none on an LED.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .rm-pair {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 220px;
+    text-align: center;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    z-index: 30;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-pair .rm-pair-lamp {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin: 0 4px 0 14px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.8);
+    transition: background .1s linear, box-shadow .1s linear;
+}
+
+/* White, matching what the LED shows for pair A. Pair B's lamp lights the same
+ * white here rather than going dark the way the LED does - a dark lamp on a
+ * dark face would be indistinguishable from a disconnected pedal. */
+.mod-pedal-rainbow-meter{{{cns}}} .rm-pair .rm-pair-lamp.rm-lit {
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(255,255,255,.9);
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .rm-pair .rm-pair-label {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    vertical-align: middle;
+    color: rgba(255,255,255,.7);
+}
+
+/* = BUTTON
+================================================
+ * Select. Not a knob and not a latching toggle: it is a momentary trigger in
+ * the DSP, and either of those would suggest a setting that is read rather than
+ * an edge that is acted on.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-button-group {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 252px;
+    text-align: center;
+    z-index: 30;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .mod-button-group .mod-button {
+    display: inline-block;
+    position: relative;
+    width: 94px;
+    vertical-align: top;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .mod-button-group .mod-button .mod-button-cap {
+    width: 74px;
+    height: 30px;
+    margin: 0 auto;
+    border-radius: 6px;
+    cursor: pointer;
+    background: linear-gradient(180deg, #2b3037 0%, #171a1e 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.18),
+        inset 0 -2px 4px rgba(0,0,0,.55),
+        0 2px 4px rgba(0,0,0,.5);
+    transition: background .06s linear, box-shadow .06s linear;
+}
+
+/* The pressed state. mod-ui holds this for about 100 ms on a trigger port, so
+ * it has to read as a flash from across a room rather than as a subtle change.
+ * White, because white is what the LED shows on a press. */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-button-group .mod-button .mod-button-cap.on {
+    background: linear-gradient(180deg, #ffffff 0%, #d6dde4 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.9),
+        inset 0 -2px 4px rgba(90,100,110,.5),
+        0 0 12px rgba(255,255,255,.85);
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .mod-button-group .mod-button > span.mod-button-title {
+    display: block;
+    margin-top: 6px;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.85);
+    overflow: hidden;
+}
+
+/* = BRAND
+================================================ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-plugin-brand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 312px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .mod-plugin-brand h1 {
+    display: inline-block;
+    margin: 0;
+    padding: 2px 10px 0;
+    font-family: "Nexa", Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    /* 1px, not 3px: "LOOPERLATIVE" is twelve characters and 3px of tracking
+     * pushes the plate to roughly 185px inside a 230px pedal. */
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.62);
+    border: 2px solid rgba(255,255,255,.35);
+    border-radius: 9px;
+}
+
+/* = BYPASS LIGHT
+================================================
+ * background-image comes from mod-ui's pedals.css (.mod-light.on / .off), so
+ * only the box needs placing.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-light {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 344px;
+    height: 32px;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+/* = FOOTSWITCH
+================================================
+ * Shared mod-ui asset: a two-frame strip, off on the bottom half and on on the
+ * top, which is why the .on rule only moves background-position-y.
+ *
+ * This is mod-ui's BYPASS switch, not the Select port. Select reaches a
+ * physical footswitch by being addressed to one in mod-ui, and there is no way
+ * to draw that here.
+ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-footswitch {
+    position: absolute !important;
+    bottom: 96px;
+    left: 13px;
+    right: 13px;
+    margin: auto;
+    width: 66px;
+    height: 66px;
+    cursor: pointer;
+    background-image: url(/resources/pedals/footswitch.png);
+    background-position: bottom center;
+    background-repeat: no-repeat;
+    background-size: auto 132px;
+}
+.mod-pedal-rainbow-meter{{{cns}}} .mod-footswitch.on {
+    background-position-y: top !important;
+}
+
+/* = PLUGIN NAME
+================================================ */
+.mod-pedal-rainbow-meter{{{cns}}} .mod-plugin-name {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 456px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.mod-pedal-rainbow-meter{{{cns}}} .mod-plugin-name h1 {
+    margin: 0;
+    font-family: "Questrial", Helvetica, Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1;
+    color: #f7f3ef;
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+}

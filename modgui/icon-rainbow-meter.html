@@ -1,0 +1,86 @@
+<div class="mod-pedal mod-pedal-rainbow-meter{{{cns}}}">
+  <div mod-role="drag-handle" class="mod-drag-handle"></div>
+
+  <div class="mod-plugin-brand"><h1>{{brand}}</h1></div>
+  <div class="mod-plugin-name"><h1>{{label}}</h1></div>
+
+  <div class="mod-light on" mod-role="bypass-light"></div>
+
+  <!-- The ladder is six fixed segments, not a bar scaled to a value, because
+       the plugin reports a band and not a position: the footswitch LED can only
+       show one of six colours, and the face has to agree with it. javascript.js
+       lights exactly one segment from the level port, applying the same dB
+       thresholds the C source uses. The segments are unlit here; nothing is
+       claimed about the signal until a value arrives.
+
+       The pair readout below it mirrors active_pair. It is the browser's
+       version of the white / dark press confirmation, which the LED shows for
+       two seconds and this shows permanently - there is room on a pedal face
+       for a label and none on a footswitch.
+
+       Select is a pprops:trigger port driven by mod-widget="switch". That
+       widget sends maximum on mouse-down and mod-ui sends the default back
+       about 100 ms later, which is the 0-1-0 pulse the plugin's rising-edge
+       detection needs. It also toggles an on/off class for those 100 ms, which
+       is what lights the button.
+
+       There is no output-jack section. The pedal has no audio output ports, so
+       iterating them would emit nothing anyway - it is left out to make that a
+       statement rather than an accident.
+
+       NOTHING in this file may contain Mustache syntax outside a real tag, HTML
+       comments included. Mustache has no notion of a comment host-side: it
+       parses this whole file as a template, so a section tag written here as
+       prose opens a section that is never closed, Mustache.render() throws, and
+       the pedal silently cannot be dragged onto the board. That failure reaches
+       the server as nothing at all - no request, no log line. -->
+  <div class="rm-ladder" mod-role="rm-ladder">
+    <div class="rm-seg rm-seg-red" data-band="5"></div>
+    <div class="rm-seg rm-seg-yellow" data-band="4"></div>
+    <div class="rm-seg rm-seg-green" data-band="3"></div>
+    <div class="rm-seg rm-seg-cyan" data-band="2"></div>
+    <div class="rm-seg rm-seg-blue" data-band="1"></div>
+    <div class="rm-seg rm-seg-magenta" data-band="0"></div>
+  </div>
+
+  <div class="rm-readout">
+    <span class="rm-level" mod-role="rm-level">--</span>
+    <span class="rm-level-unit">dB</span>
+  </div>
+
+  <div class="rm-pair">
+    <span class="rm-pair-lamp rm-pair-a" mod-role="rm-pair-a"></span>
+    <span class="rm-pair-label">A</span>
+    <span class="rm-pair-lamp rm-pair-b" mod-role="rm-pair-b"></span>
+    <span class="rm-pair-label">B</span>
+  </div>
+
+  <div class="mod-button-group clearfix">
+    {{#controls.0}}
+    <div class="mod-button" title="{{comment}}">
+      <div
+        class="mod-button-cap off"
+        mod-widget="switch"
+        mod-role="input-control-port"
+        mod-port-symbol="{{symbol}}"
+      ></div>
+      <span class="mod-button-title">{{name}}</span>
+    </div>
+    {{/controls.0}}
+  </div>
+
+  <div class="mod-footswitch" mod-role="bypass"></div>
+
+  <div class="mod-pedal-input">
+    {{#effect.ports.audio.input}}
+    <div
+      class="mod-input mod-input-disconnected"
+      title="{{name}}"
+      mod-role="input-audio-port"
+      mod-port-symbol="{{symbol}}"
+    >
+      <div class="mod-pedal-input-image"></div>
+    </div>
+    {{/effect.ports.audio.input}}
+  </div>
+</div>

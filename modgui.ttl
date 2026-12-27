@@ -1,0 +1,37 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+
+# lv2:index in a modgui:port block is the index among the plugin's INPUT
+# CONTROL ports, 0-based, not the lv2:index in rainbow_meter.ttl. There is
+# exactly one of those here - select - and it is DSP index 0 as well, so the
+# two numberings agree. Keep it that way if a control is ever added.
+
+<http://looperlative.com/plugins/rainbow_meter>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/icon-rainbow-meter.html> ;
+        modgui:stylesheet <modgui/stylesheet-rainbow-meter.css> ;
+        modgui:javascript <modgui/javascript.js> ;
+        modgui:screenshot <modgui/screenshot-rainbow-meter.png> ;
+        modgui:thumbnail <modgui/thumbnail-rainbow-meter.png> ;
+        modgui:brand "Looperlative" ;
+        modgui:label "Rainbow Meter" ;
+
+        # The only route an output control port has to the browser: mod-ui
+        # reads this list, issues monitor_output to mod-host and forwards
+        # changes as port events. There is no declarative widget for them -
+        # setOutputPortValue only calls triggerJS, so javascript.js is what
+        # turns level and active_pair into a lit ladder segment.
+        modgui:monitoredOutputs
+            [ lv2:symbol "level" ] ,
+            [ lv2:symbol "active_pair" ] ;
+
+        modgui:port [
+            lv2:index 0 ;
+            lv2:symbol "select" ;
+            lv2:name "Select" ;
+        ] ;
+    ] .

@@ -1,0 +1,104 @@
+# Copyright (C) 2026 Robert Amstadt
+# SPDX-License-Identifier: GPL-3.0-only
+
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix hmi:    <http://moddevices.com/ns/hmi#> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix pprops: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix mod:    <http://moddevices.com/ns/mod#> .
+
+# Control ports are indices 0-2 and audio 3-6. A modgui:port block's lv2:index
+# is the index among the INPUT control ports, 0-based, not the lv2:index below;
+# putting select first makes the two agree.
+#
+# There are NO audio output ports. This is a sink: it watches two stereo pairs
+# and reports what it sees on the footswitch LED. Nothing passes through it, so
+# it is wired to a send or tapped off a split, never inserted in a chain.
+
+<http://looperlative.com/plugins/rainbow_meter>
+    a lv2:Plugin, lv2:AnalyserPlugin ;
+    lv2:project [
+        a doap:Project ;
+        doap:name "Looperlative Rainbow Meter LV2 Plugin" ;
+        doap:maintainer [
+            a foaf:Organization ;
+            foaf:name "Looperlative Audio Products" ;
+            foaf:homepage <http://looperlative.com/> ;
+        ] ;
+    ] ;
+
+    doap:name "Looperlative Rainbow Meter" ;
+    doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
+    rdfs:comment "A level watcher for two stereo pairs, read off the footswitch LED. One press swaps which pair is being watched. Once a second the loudest sample either channel of that pair produced is turned into a colour on a violet-to-red rainbow - magenta is very quiet, green is comfortable, yellow is getting close and red means back off. The scale is logarithmic and spans -60 dBFS to -3 dBFS, so red only appears in the last three decibels of headroom. Pressing the switch shows the new selection for two seconds first: white for the first pair, dark for the second. The plugin has no audio outputs; feed it from a split or a send." ;
+
+    # No allocation, locking or I/O in run(). The LED is painted from a separate
+    # thread precisely so that stays true.
+    lv2:optionalFeature lv2:hardRTCapable ;
+
+    # Optional on purpose: without it the plugin still loads and simply drives
+    # no LED, which is what happens under jalv, lv2chain and any non-MOD host.
+    lv2:optionalFeature hmi:WidgetControl ;
+
+    # Load bearing. mod-host only asks a plugin for its notification interface
+    # if the plugin advertises it here; without this line every addressing to a
+    # hardware actuator silently does nothing and the pedal has no LED at all.
+    lv2:extensionData hmi:PluginNotification ;
+
+    mod:brand "Looperlative" ;
+    mod:label "Rainbow Meter" ;
+
+    lv2:port [
+        a lv2:InputPort, lv2:ControlPort ;
+        lv2:index 0 ;
+        lv2:symbol "select" ;
+        lv2:name "Select" ;
+        lv2:default 0.0 ;
+        lv2:minimum 0.0 ;
+        lv2:maximum 1.0 ;
+        lv2:portProperty lv2:toggled, pprops:trigger ;
+        rdfs:comment "Momentary. Each press swaps which stereo pair is metered, and the LED confirms the new one for two seconds before metering resumes: white means pair A, dark means pair B. Metering is paused for that whole window and a fresh one-second block starts when it ends, so the first colour after a press is a full second of the new pair and not a mixture of the two. run() detects the rising edge, so this is a trigger and not a setting - it must return to 0 between presses or the second press does nothing. Address this port to a hardware footswitch in mod-ui: until it is addressed there is no LED to paint and the pedal reports only through its own display." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 1 ;
+        lv2:symbol "level" ;
+        lv2:name "Level" ;
+        lv2:default -90.0 ;
+        lv2:minimum -90.0 ;
+        lv2:maximum 0.0 ;
+        units:unit units:db ;
+        lv2:portProperty lv2:connectionOptional ;
+        rdfs:comment "The latched peak of the active pair for the second just ended, in dBFS - the largest absolute sample either channel produced. It steps once a second and holds, rather than following the signal, which is what makes it readable at a glance. Floored at -90 so silence is a number and not negative infinity. Held at -90 while a press confirmation is on screen." ;
+    ], [
+        a lv2:OutputPort, lv2:ControlPort ;
+        lv2:index 2 ;
+        lv2:symbol "active_pair" ;
+        lv2:name "Active Pair" ;
+        lv2:default 1.0 ;
+        lv2:minimum 1.0 ;
+        lv2:maximum 2.0 ;
+        lv2:portProperty lv2:integer, lv2:connectionOptional ;
+        rdfs:comment "Which pair is being watched: 1 for A, 2 for B. Reverts to 1 whenever the plugin is instantiated - the selection is live state and is deliberately not saved with the pedalboard." ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 3 ;
+        lv2:symbol "in_a_left" ;
+        lv2:name "A Left" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 4 ;
+        lv2:symbol "in_a_right" ;
+        lv2:name "A Right" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 5 ;
+        lv2:symbol "in_b_left" ;
+        lv2:name "B Left" ;
+    ], [
+        a lv2:InputPort, lv2:AudioPort ;
+        lv2:index 6 ;
+        lv2:symbol "in_b_right" ;
+        lv2:name "B Right" ;
+    ] .
