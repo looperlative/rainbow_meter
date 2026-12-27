@@ -32,6 +32,8 @@
 
     doap:name "Looperlative Rainbow Meter" ;
     doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
+    lv2:minorVersion 2 ;
+    lv2:microVersion 0 ;
     rdfs:comment "A level watcher for two stereo pairs, read off the footswitch LED. One press swaps which pair is being watched. Once a second the loudest sample either channel of that pair produced is turned into a colour on a violet-to-red rainbow - magenta is very quiet, green is comfortable, yellow is getting close and red means back off. The scale is logarithmic and spans -60 dBFS to -3 dBFS, so red only appears in the last three decibels of headroom. Pressing the switch shows the new selection for two seconds first: white for the first pair, dark for the second. The plugin has no audio outputs; feed it from a split or a send." ;
 
     # No allocation, locking or I/O in run(). The LED is painted from a separate
