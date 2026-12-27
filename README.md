@@ -150,7 +150,7 @@ For the device:
 ```
 
 Needs the LoopPad rootfs toolchain (`LOOPPAD_ROOT`, default
-`~/Sources/LoopPad_Jack`). Three gates abort the build, each standing for a
+`~/Sources/LoopPad_Jack2`). Three gates abort the build, each standing for a
 failure that is silent on the device: a `.so` that is not `ARM aarch64`, a
 missing modgui, and a manifest that does not declare exactly one plugin URI.
 Then `tools/verify-bundle.py` loads the bundle through lilv - the exact
