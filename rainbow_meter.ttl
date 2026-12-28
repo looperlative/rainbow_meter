@@ -33,7 +33,7 @@
     doap:name "Looperlative Rainbow Meter" ;
     doap:license <http://spdx.org/licenses/GPL-3.0-only> ;
     lv2:minorVersion 2 ;
-    lv2:microVersion 0 ;
+    lv2:microVersion 2 ;
     rdfs:comment "A level watcher for two stereo pairs, read off the footswitch LED. One press swaps which pair is being watched. Once a second the loudest sample either channel of that pair produced is turned into a colour on a violet-to-red rainbow - magenta is very quiet, green is comfortable, yellow is getting close and red means back off. The scale is logarithmic and spans -60 dBFS to -3 dBFS, so red only appears in the last three decibels of headroom. Pressing the switch shows the new selection for two seconds first: white for the first pair, dark for the second. The plugin has no audio outputs; feed it from a split or a send." ;
 
     # No allocation, locking or I/O in run(). The LED is painted from a separate
@@ -61,7 +61,7 @@
         lv2:minimum 0.0 ;
         lv2:maximum 1.0 ;
         lv2:portProperty lv2:toggled, pprops:trigger ;
-        rdfs:comment "Momentary. Each press swaps which stereo pair is metered, and the LED confirms the new one for two seconds before metering resumes: white means pair A, dark means pair B. Metering is paused for that whole window and a fresh one-second block starts when it ends, so the first colour after a press is a full second of the new pair and not a mixture of the two. run() detects the rising edge, so this is a trigger and not a setting - it must return to 0 between presses or the second press does nothing. Address this port to a hardware footswitch in mod-ui: until it is addressed there is no LED to paint and the pedal reports only through its own display." ;
+        rdfs:comment "Momentary. Each press swaps which stereo pair is metered, and the LED confirms the new one for two seconds before metering resumes: white means pair A, dark means pair B. Assign it to a footswitch: until then there is no LED to light, and the level shows only on the pedal's own display." ;
     ], [
         a lv2:OutputPort, lv2:ControlPort ;
         lv2:index 1 ;
